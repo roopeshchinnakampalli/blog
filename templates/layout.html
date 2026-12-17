@@ -3,45 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 
-    <!-- Preload critical resources -->
-    <link rel="preload" href="{{relativePath}}styles.css" as="style">
-    <link rel="preload" href="{{relativePath}}script.js" as="script">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <title>{{pageTitle}}</title>
     <meta name="description" content="{{description}}">
-    {{#if keywords}}
-    <meta name="keywords" content="{{keywords}}">
-    {{/if}}
     <meta name="author" content="Roopesh Chinnakampalli">
+    {{#if url}}
+    <link rel="canonical" href="{{url}}">
+    {{/if}}
+
+    <!-- Favicons & Feed Discovery -->
+    <link rel="icon" href="{{relativePath}}favicon.ico" sizes="any">
+    <link rel="icon" href="{{relativePath}}favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Roopesh Chinnakampalli — RSS Feed" href="{{relativePath}}rss.xml">
 
     <!-- Open Graph -->
+    <meta property="og:site_name" content="Roopesh Chinnakampalli">
+    <meta property="og:locale" content="en_US">
     <meta property="og:title" content="{{pageTitle}}">
     <meta property="og:description" content="{{description}}">
     <meta property="og:type" content="{{#if isArticle}}article{{else}}website{{/if}}">
     {{#if url}}
     <meta property="og:url" content="{{url}}">
-    <link rel="canonical" href="{{url}}">
     {{/if}}
 
-    <!-- CSS -->
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:creator" content="@roopesh_reddy">
+    <meta name="twitter:title" content="{{pageTitle}}">
+    <meta name="twitter:description" content="{{description}}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+    <!-- Styles -->
     <link rel="stylesheet" href="{{relativePath}}styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
 
     {{{jsonLd}}}
-
     {{{headContent}}}
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {{#if isArticle}}
+    <div class="reading-progress" aria-hidden="true">
+        <div class="reading-progress-bar" id="reading-progress-bar"></div>
+    </div>
+    {{/if}}
+
     {{> header}}
 
-    <main>
+    <main id="main-content" tabindex="-1">
         {{{body}}}
     </main>
 
     {{> footer}}
 
-    <script src="{{relativePath}}script.js"></script>
+    <script src="{{relativePath}}script.js" defer></script>
 </body>
 </html>

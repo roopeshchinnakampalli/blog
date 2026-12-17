@@ -1,11 +1,9 @@
 const fs = require('fs-extra');
 const path = require('path');
+const { SITE_URL, SITE_NAME, SITE_DESCRIPTION, loadAllArticles } = require('./lib/blog-utils');
 
-const siteBaseUrl = 'https://roopeshchinnakampalli.com';
-const articlesDir = path.join(__dirname, 'articles');
 const rssOutputFile = path.join(__dirname, 'rss.xml');
 
-// Function to escape XML special characters
 function escapeXml(unsafe) {
     if (typeof unsafe !== 'string') {
         return '';
@@ -23,35 +21,9 @@ function escapeXml(unsafe) {
 
 async function generateRssFeed() {
     try {
-        const articlesData = [];
-        const articleFolders = await fs.readdir(articlesDir);
-
-        for (const folder of articleFolders) {
-            const articlePath = path.join(articlesDir, folder);
-            const stat = await fs.stat(articlePath);
-
-            if (stat.isDirectory()) {
-                const metadataPath = path.join(articlePath, 'metadata.json');
-                if (await fs.exists(metadataPath)) {
-                    const metadata = await fs.readJson(metadataPath);
-                    // Ensure all necessary fields are present
-                    if (metadata.title && metadata.slug && metadata.description && metadata.publishedDate) {
-                        articlesData.push({
-                            title: metadata.title,
-                            slug: metadata.slug,
-                            description: metadata.description, // Using shortDescription or description
-                            publishedDate: metadata.publishedDate, // Expecting ISO 8601 format
-                            link: `${siteBaseUrl}/articles/${metadata.slug}/`
-                        });
-                    } else {
-                        console.warn(`Skipping article in ${folder} due to missing metadata fields.`);
-                    }
-                }
-            }
-        }
-
-        // Sort articles by publishedDate, newest first
-        articlesData.sort((a, b) => new Date(b.publishedDate) - new Date(a.publishedDate));
+        const articlesData = loadAllArticles(__dirname).filter(
+            (article) => article.title && article.slug && article.description && article.publishedDate
+        );
 
         const now = new Date();
         const channelLastBuildDate = now.toUTCString();
@@ -59,23 +31,28 @@ async function generateRssFeed() {
         let rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-    <title>Roopesh Chinnakampalli Blog</title>
-    <link>${siteBaseUrl}</link>
-    <description>Exploring the Future: Insights and Ideas on AI, Technology, Robotics, and Autonomous Vehicles.</description>
+    <title>${escapeXml(SITE_NAME)}</title>
+    <link>${SITE_URL}/</link>
+    <description>${escapeXml(SITE_DESCRIPTION)}</description>
     <language>en-us</language>
     <lastBuildDate>${channelLastBuildDate}</lastBuildDate>
-    <atom:link href="${siteBaseUrl}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
 `;
 
         for (const article of articlesData) {
             const articlePubDate = new Date(article.publishedDate).toUTCString();
+            const categoriesXml = article.tags
+                .map((tag) => `        <category>${escapeXml(tag.name)}</category>`)
+                .join('\n');
+
             rssXml += `
     <item>
         <title>${escapeXml(article.title)}</title>
-        <link>${escapeXml(article.link)}</link>
-        <guid isPermaLink="true">${escapeXml(article.link)}</guid>
+        <link>${escapeXml(article.canonicalUrl)}</link>
+        <guid isPermaLink="true">${escapeXml(article.canonicalUrl)}</guid>
         <pubDate>${articlePubDate}</pubDate>
         <description>${escapeXml(article.description)}</description>
+${categoriesXml}
     </item>
 `;
         }
@@ -84,11 +61,11 @@ async function generateRssFeed() {
 </channel>
 </rss>`;
 
-        await fs.writeFile(rssOutputFile, rssXml.trim());
+        await fs.writeFile(rssOutputFile, rssXml.trim() + '\n');
         console.log(`RSS feed generated: ${rssOutputFile}`);
-
     } catch (error) {
         console.error('Error generating RSS feed:', error);
+        process.exitCode = 1;
     }
 }
 

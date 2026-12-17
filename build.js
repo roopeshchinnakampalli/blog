@@ -18,74 +18,79 @@ async function minifyJS(inputPath, outputPath) {
 async function minifyCSS(inputPath, outputPath) {
     const code = await fs.readFile(inputPath, 'utf8');
     const result = new CleanCSS({
-        level: 2,
-        format: 'keep-breaks'
+        level: 2
     }).minify(code);
+    if (result.errors && result.errors.length > 0) {
+        throw new Error(`CSS minification failed: ${result.errors.join('; ')}`);
+    }
     await fs.outputFile(outputPath, result.styles);
 }
 
 async function build() {
-    // Ensure dist directory exists
     const distDir = path.resolve(__dirname, 'dist');
     await fs.ensureDir(distDir);
-    console.log(`Ensured 'dist' directory exists at: ${distDir}`);
-    await fs.emptyDir(distDir); // Still empty it to ensure clean build
-    console.log(`Emptied 'dist' directory at: ${distDir}`);
-    
-    // Minify and copy JS
-    await minifyJS('script.js', 'dist/script.js');
-    
-    // Minify and copy CSS
-    await minifyCSS('styles.css', 'dist/styles.css');
-    
-    // Copy favicon
-    await fs.copy('favicon.ico', 'dist/favicon.ico');
-    
-    // Copy HTML files
-    await fs.copy('index.html', 'dist/index.html');
-    await fs.copy('articles', 'dist/articles', {
+    await fs.emptyDir(distDir);
+
+    await minifyJS('script.js', path.join(distDir, 'script.js'));
+    await minifyCSS('styles.css', path.join(distDir, 'styles.css'));
+
+    // Copy favicons
+    if (await fs.pathExists('favicon.ico')) {
+        await fs.copy('favicon.ico', path.join(distDir, 'favicon.ico'));
+    }
+    if (await fs.pathExists('favicon.svg')) {
+        await fs.copy('favicon.svg', path.join(distDir, 'favicon.svg'));
+    }
+
+    // Copy generated HTML and exclude raw source files
+    await fs.copy('index.html', path.join(distDir, 'index.html'));
+    await fs.copy('articles', path.join(distDir, 'articles'), {
         filter: (src) => {
-            return !src.includes('node_modules') && 
-                   !src.includes('.git') && 
-                   !src.includes('metadata.json') &&
-                   !src.includes('template.html');
+            const base = path.basename(src);
+            return (
+                !src.includes('node_modules') &&
+                !src.includes('.git') &&
+                base !== 'metadata.json' &&
+                base !== 'template.html' &&
+                base !== 'content.html' &&
+                !base.endsWith('.md')
+            );
         }
     });
-    
-    // Copy tag pages
-    if (await fs.exists('tags')) {
-        await fs.copy('tags', 'dist/tags');
+
+    if (await fs.pathExists('tags')) {
+        await fs.copy('tags', path.join(distDir, 'tags'));
     }
 
-    // Copy RSS feed
-    if (await fs.exists('rss.xml')) {
-        await fs.copy('rss.xml', path.join(distDir, 'rss.xml'));
-    }
-
-    // Copy sitemap
-    if (await fs.exists('sitemap.xml')) {
-        await fs.copy('sitemap.xml', path.join(distDir, 'sitemap.xml'));
-    }
-
-    // Copy robots.txt
-    if (await fs.exists('robots.txt')) {
-        await fs.copy('robots.txt', path.join(distDir, 'robots.txt'));
+    for (const staticFile of ['rss.xml', 'sitemap.xml', 'robots.txt']) {
+        if (await fs.pathExists(staticFile)) {
+            await fs.copy(staticFile, path.join(distDir, staticFile));
+        }
     }
 
     console.log('Build completed successfully!');
 
-    // Verify crucial files
-    const indexHtmlExists = await fs.pathExists(path.join(distDir, 'index.html'));
-    console.log(`Verification: dist/index.html exists? ${indexHtmlExists}`);
-    const tagPageExists = await fs.pathExists(path.join(distDir, 'tags', 'introduction.html'));
-    console.log(`Verification: dist/tags/introduction.html exists? ${tagPageExists}`);
-    const rssXmlExists = await fs.pathExists(path.join(distDir, 'rss.xml'));
-    console.log(`Verification: dist/rss.xml exists? ${rssXmlExists}`);
-    const sitemapXmlExists = await fs.pathExists(path.join(distDir, 'sitemap.xml'));
-    console.log(`Verification: dist/sitemap.xml exists? ${sitemapXmlExists}`);
-    const robotsTxtExists = await fs.pathExists(path.join(distDir, 'robots.txt'));
-    console.log(`Verification: dist/robots.txt exists? ${robotsTxtExists}`);
-
+    const crucialFiles = [
+        'index.html',
+        'favicon.ico',
+        'favicon.svg',
+        'styles.css',
+        'script.js',
+        path.join('tags', 'introduction.html'),
+        'rss.xml',
+        'sitemap.xml',
+        'robots.txt'
+    ];
+    for (const rel of crucialFiles) {
+        const exists = await fs.pathExists(path.join(distDir, rel));
+        console.log(`Verification: dist/${rel} exists? ${exists}`);
+        if (!exists) {
+            throw new Error(`Missing expected build output: dist/${rel}`);
+        }
+    }
 }
 
-build().catch(console.error); 
+build().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

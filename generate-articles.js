@@ -1,150 +1,143 @@
 const fs = require('fs');
 const path = require('path');
-const Handlebars = require('handlebars');
-const minify = require('html-minifier').minify;
-const { marked } = require('marked');
+const {
+    SITE_URL,
+    SITE_NAME,
+    SOCIAL_PROFILES,
+    escapeHtml,
+    loadAllArticles,
+    compileLayout,
+    renderTagList,
+    buildJsonLdScript,
+    minifyHtml,
+    getCurrentYear
+} = require('./lib/blog-utils');
 
-// Minification options
-const minificationOptions = {
-    collapseWhitespace: true,
-    removeComments: true,
-    removeRedundantAttributes: true,
-    removeScriptTypeAttributes: true,
-    removeStyleLinkTypeAttributes: true,
-    useShortDoctype: true,
-    minifyCSS: true,
-    minifyJS: true,
-    preserveLineBreaks: false,
-    keepClosingSlash: true,
-    customAttrCollapse: /^(media|onload)$/,
-    ignoreCustomComments: [/^!/]
-};
+const layoutTemplate = compileLayout(__dirname);
 
-// Register partials
-const headerPartial = fs.readFileSync(path.join(__dirname, 'templates', 'partials', 'header.html'), 'utf8');
-const footerPartial = fs.readFileSync(path.join(__dirname, 'templates', 'partials', 'footer.html'), 'utf8');
-Handlebars.registerPartial('header', headerPartial);
-Handlebars.registerPartial('footer', footerPartial);
-
-// Read and compile layout
-const layoutPath = path.join(__dirname, 'templates', 'layout.html');
-const layoutContent = fs.readFileSync(layoutPath, 'utf8');
-const layoutTemplate = Handlebars.compile(layoutContent);
-
-// Function to generate HTML from metadata
-function generateArticle(articleDir) {
-    const metadataPath = path.join(articleDir, 'metadata.json');
-    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
-    
-    // Read content from content.html or content.md if it exists, otherwise fall back to metadata.content
-    const contentHtmlPath = path.join(articleDir, 'content.html');
-    const contentMdPath = path.join(articleDir, 'content.md');
-    let articleContent = '';
-
-    if (fs.existsSync(contentHtmlPath)) {
-        articleContent = fs.readFileSync(contentHtmlPath, 'utf8');
-    } else if (fs.existsSync(contentMdPath)) {
-        const markdownContent = fs.readFileSync(contentMdPath, 'utf8');
-        articleContent = marked.parse(markdownContent);
-    } else if (metadata.content) {
-        articleContent = metadata.content;
-    } else {
-        console.error(`Metadata keys found: ${Object.keys(metadata).join(', ')}`);
-        throw new Error(`Content missing for article: ${metadata.title} in ${articleDir}. Checked content.html, content.md and metadata.content.`);
+function renderPostPagination(olderPost, newerPost) {
+    if (!olderPost && !newerPost) {
+        return '';
     }
 
-    // Generate body content (the article itself)
-    const tagsHTML = metadata.tags.map(tag => `<span class="tag">${tag}</span>`).join('\n');
+    const olderHtml = olderPost
+        ? `<a class="pagination-link pagination-prev" href="../${olderPost.slug}/index.html">
+                <span class="pagination-label">&larr; Older</span>
+                <span class="pagination-title">${escapeHtml(olderPost.title)}</span>
+           </a>`
+        : '<span class="pagination-spacer" aria-hidden="true"></span>';
+
+    const newerHtml = newerPost
+        ? `<a class="pagination-link pagination-next" href="../${newerPost.slug}/index.html">
+                <span class="pagination-label">Newer &rarr;</span>
+                <span class="pagination-title">${escapeHtml(newerPost.title)}</span>
+           </a>`
+        : '<span class="pagination-spacer" aria-hidden="true"></span>';
+
+    return `
+        <footer class="article-footer">
+            <nav class="post-pagination" aria-label="Adjacent posts">
+                ${olderHtml}
+                ${newerHtml}
+            </nav>
+        </footer>`;
+}
+
+function generateArticle(article, olderPost, newerPost) {
+    const relativePath = '../../';
+    const tagsHtml = renderTagList(article.tags, relativePath, 'Article tags');
 
     const bodyContent = `
-        <article class="blog-post">
-            <h2>${metadata.title}</h2>
-            <p class="date">${metadata.date}</p>
-            <div class="tags">
-                ${tagsHTML}
+        <article class="article-page">
+            <div class="article-nav-top">
+                <a href="${relativePath}index.html" class="back-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                    <span>All posts</span>
+                </a>
             </div>
-            <div class="content">
-                ${articleContent}
+            <header class="article-header">
+                <div class="article-meta">
+                    <time datetime="${escapeHtml(article.isoDate)}">${escapeHtml(article.date)}</time>
+                    <span class="meta-sep" aria-hidden="true">&middot;</span>
+                    <span class="reading-time">${escapeHtml(article.readingTime)}</span>
+                </div>
+                <h1 class="article-title">${escapeHtml(article.title)}</h1>
+                ${tagsHtml}
+            </header>
+            <div class="prose">
+                ${article.contentHtml}
             </div>
+            ${renderPostPagination(olderPost, newerPost)}
         </article>
     `;
 
-    // Prepare JSON-LD
-    const jsonLdData = {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": metadata.title,
-        "description": metadata.description,
-        "datePublished": metadata.publishedDate,
-        "dateModified": metadata.modifiedDate || metadata.publishedDate,
-        "author": {
-            "@type": "Person",
-            "name": "Roopesh Chinnakampalli"
+    const jsonLd = buildJsonLdScript({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: article.description,
+        datePublished: article.publishedDate,
+        dateModified: article.modifiedDate || article.publishedDate,
+        inLanguage: 'en-US',
+        wordCount: article.wordCount,
+        keywords: article.tags.map((t) => t.name).join(', '),
+        author: {
+            '@type': 'Person',
+            name: SITE_NAME,
+            url: `${SITE_URL}/`,
+            sameAs: SOCIAL_PROFILES
         },
-        "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": `https://roopeshchinnakampalli.com/articles/${metadata.slug}/`
+        publisher: {
+            '@type': 'Person',
+            name: SITE_NAME,
+            url: `${SITE_URL}/`
         },
-        "url": `https://roopeshchinnakampalli.com/articles/${metadata.slug}/`
-    };
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': article.canonicalUrl
+        },
+        url: article.canonicalUrl
+    });
 
-    const jsonLd = `<script type="application/ld+json">
-${JSON.stringify(jsonLdData, null, 4)}
-</script>`;
+    const articleMetaTags = [
+        `<meta property="article:published_time" content="${escapeHtml(article.publishedDate)}">`,
+        `<meta property="article:modified_time" content="${escapeHtml(article.modifiedDate || article.publishedDate)}">`,
+        `<meta property="article:author" content="${escapeHtml(SITE_NAME)}">`,
+        ...article.tags.map(
+            (tag) => `<meta property="article:tag" content="${escapeHtml(tag.name)}">`
+        )
+    ].join('\n');
 
-    // Prepare context for layout
     const context = {
-        pageTitle: `${metadata.title} - Roopesh Chinnakampalli`,
-        description: metadata.description,
-        keywords: metadata.tags.join(', '),
+        pageTitle: `${article.title} — ${SITE_NAME}`,
+        description: article.description,
         isArticle: true,
-        url: `https://roopeshchinnakampalli.com/articles/${metadata.slug}/`,
-        relativePath: '../../', // Since articles are in articles/slug/index.html
+        isHome: false,
+        url: article.canonicalUrl,
+        relativePath,
         body: bodyContent,
-        jsonLd: jsonLd,
-        // Additional meta tags specific to articles can be injected via headContent helper if needed,
-        // but for now we'll construct them here
-        headContent: `
-            <meta name="title" content="${metadata.title} - Roopesh Chinnakampalli">
-            <meta name="robots" content="index, follow">
-            <meta name="language" content="English">
-            <meta name="revisit-after" content="7 days">
-            <meta property="article:published_time" content="${metadata.publishedDate}">
-            <meta property="article:modified_time" content="${metadata.modifiedDate}">
-            <meta property="article:author" content="Roopesh Chinnakampalli">
-            ${metadata.tags.map(tag => `<meta property="article:tag" content="${tag}">`).join('\n')}
-            <meta property="twitter:card" content="summary_large_image">
-            <meta property="twitter:url" content="https://roopeshchinnakampalli.com/articles/${metadata.slug}/">
-            <meta property="twitter:title" content="${metadata.title} - Roopesh Chinnakampalli">
-            <meta property="twitter:description" content="${metadata.description}">
-        `
+        jsonLd,
+        headContent: articleMetaTags,
+        currentYear: getCurrentYear()
     };
 
-    // Generate full HTML
     const htmlContent = layoutTemplate(context);
-    
-    // Minify the HTML content
-    const minifiedHTML = minify(htmlContent, minificationOptions);
-    
-    // Write the HTML file
-    const htmlPath = path.join(articleDir, 'index.html');
-    fs.writeFileSync(htmlPath, minifiedHTML);
-    
+    const minifiedHTML = minifyHtml(htmlContent);
+    const htmlPath = path.join(article.articleDir, 'index.html');
+    fs.writeFileSync(htmlPath, minifiedHTML, 'utf8');
+
     console.log(`Generated and minified: ${htmlPath}`);
 }
 
-// Function to process all articles
 function processArticles() {
-    const articlesDir = path.join(__dirname, 'articles');
-    const dirs = fs.readdirSync(articlesDir)
-        .filter(item => fs.statSync(path.join(articlesDir, item)).isDirectory())
-        .filter(dir => dir !== 'template'); // skip template dir if it exists (though we're removing it)
-    
-    dirs.forEach(dir => {
-        const articleDir = path.join(articlesDir, dir);
-        generateArticle(articleDir);
+    const articles = loadAllArticles(__dirname);
+    articles.forEach((article, index) => {
+        const newerPost = index > 0 ? articles[index - 1] : null;
+        const olderPost = index < articles.length - 1 ? articles[index + 1] : null;
+        generateArticle(article, olderPost, newerPost);
     });
 }
 
-// Run the generator
 processArticles();

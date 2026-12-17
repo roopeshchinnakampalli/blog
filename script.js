@@ -1,53 +1,96 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const themeToggle = document.getElementById('theme-toggle');
-    const icon = themeToggle.querySelector('i');
-    
-    // Check for saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    // Determine initial theme
-    // 1. Saved preference
-    // 2. System preference
-    // 3. Default to light (since CSS :root is light)
+(() => {
+    const STORAGE_KEY = 'theme';
+    const root = document.documentElement;
+    const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-    let currentTheme = 'light';
-
-    if (savedTheme) {
-        currentTheme = savedTheme;
-    } else if (systemPrefersDark) {
-        currentTheme = 'dark';
-    }
-
-    // Apply theme
-    if (currentTheme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun'); // Sun icon implies "click to switch to light" or "it is dark now" ? Usually sun means "switch to light" or "light mode is active"?
-        // Wait, usually:
-        // Dark Mode active -> Show Sun icon (to switch to light)
-        // Light Mode active -> Show Moon icon (to switch to dark)
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-    }
-    
-    themeToggle.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        
-        if (isDark) {
-            // Switch to Light
-            document.documentElement.removeAttribute('data-theme');
-            localStorage.setItem('theme', 'light');
-            icon.classList.remove('fa-sun');
-            icon.classList.add('fa-moon');
-        } else {
-            // Switch to Dark
-            document.documentElement.setAttribute('data-theme', 'dark');
-            localStorage.setItem('theme', 'dark');
-            icon.classList.remove('fa-moon');
-            icon.classList.add('fa-sun');
+    function getSavedTheme() {
+        try {
+            return localStorage.getItem(STORAGE_KEY);
+        } catch {
+            return null;
         }
+    }
+
+    function saveTheme(theme) {
+        try {
+            localStorage.setItem(STORAGE_KEY, theme);
+        } catch {
+            // Ignore storage restrictions (e.g. private mode)
+        }
+    }
+
+    function applyTheme(theme, toggleBtn) {
+        const isDark = theme === 'dark';
+        if (isDark) {
+            root.setAttribute('data-theme', 'dark');
+        } else {
+            root.removeAttribute('data-theme');
+        }
+
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', String(isDark));
+            toggleBtn.setAttribute(
+                'aria-label',
+                isDark ? 'Switch to light mode' : 'Switch to dark mode'
+            );
+        }
+    }
+
+    function initThemeToggle() {
+        const toggleBtn = document.getElementById('theme-toggle');
+        const savedTheme = getSavedTheme();
+        const initialTheme = savedTheme || (mediaQuery && mediaQuery.matches ? 'dark' : 'light');
+
+        applyTheme(initialTheme, toggleBtn);
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                const isDark = root.getAttribute('data-theme') === 'dark';
+                const nextTheme = isDark ? 'light' : 'dark';
+                applyTheme(nextTheme, toggleBtn);
+                saveTheme(nextTheme);
+            });
+        }
+
+        if (mediaQuery && typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', (event) => {
+                if (!getSavedTheme()) {
+                    applyTheme(event.matches ? 'dark' : 'light', toggleBtn);
+                }
+            });
+        }
+    }
+
+    function initReadingProgress() {
+        const bar = document.getElementById('reading-progress-bar');
+        if (!bar) {
+            return;
+        }
+
+        let ticking = false;
+
+        function updateProgress() {
+            const scrollTop = window.scrollY || root.scrollTop;
+            const docHeight = root.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+            bar.style.transform = `scaleX(${ratio})`;
+            ticking = false;
+        }
+
+        function onScroll() {
+            if (!ticking) {
+                window.requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        }
+
+        updateProgress();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initThemeToggle();
+        initReadingProgress();
     });
-});
+})();
