@@ -5,8 +5,21 @@
     <link>https://roopeshchinnakampalli.com/</link>
     <description>Software engineer exploring AI, robotics, autonomous vehicles, and developer tools — sharing experiments, technical deep dives, and notes from building in public.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 02:32:36 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 02:54:05 GMT</lastBuildDate>
     <atom:link href="https://roopeshchinnakampalli.com/rss.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+        <title>From Idea to App Store in a Week: Building WalkingClub with Claude</title>
+        <link>https://roopeshchinnakampalli.com/articles/building-walkingclub-with-claude/</link>
+        <guid isPermaLink="true">https://roopeshchinnakampalli.com/articles/building-walkingclub-with-claude/</guid>
+        <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+        <description>How I built and shipped WalkingClub — a step-challenge app for walking with friends, family, or coworkers, complete with an MCP connector for AI assistants — from idea to the App Store in a week with Claude.</description>
+        <category>AI</category>
+        <category>Claude</category>
+        <category>iOS</category>
+        <category>MCP</category>
+        <category>Side Projects</category>
+    </item>
 
     <item>
         <title>I Tried Building a RoadRash-Style Game in the Browser Using AI — Here’s What Happened</title>
