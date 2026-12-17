@@ -2,7 +2,7 @@
 
 Walking is the easiest habit to start and the easiest one to drop. What keeps me going is other people: a friend who’s 2,000 steps ahead, or a group chat that notices when I skip a day.
 
-So I built **[WalkingClub](https://walkingclub.builtwithai.fyi/)**, a small app for walking with friends, family, or coworkers, even when you’re in different cities. You make a group, share a short code, and everyone’s steps show up on one live leaderboard. No manual logging, no wearable required.
+So I built **[WalkingClub](https://joinwalkingclub.com/)**, a small app for walking with friends, family, or coworkers, even when you’re in different cities. You make a group, share a short code, and everyone’s steps show up on one live leaderboard. No manual logging, no wearable required.
 
 It’s live on the [App Store](https://apps.apple.com/us/app/walkingclub-walk-together/id6846087765) for iPhone today, and Android is on the way.
 
@@ -27,7 +27,7 @@ The Today screen shows your step ring, how many steps and roughly how many minut
 In your profile you can customize Bean’s shape, look, and color. Bean has moods that change with your progress, dresses for the weather, holds a trophy when you’re on top, and wears a plaster after a missed day.
 
 ### Log steps from your AI assistant (MCP)
-No app? WalkingClub also works as a remote [MCP connector](https://walkingclub.builtwithai.fyi/assistants) (`https://walkingclub.builtwithai.fyi/mcp`) in Meta’s Muse and other AI assistants supporting MCP. You can sign in via email with a 6-digit code, join a club by code, check leaderboards, and ask your assistant to log your Apple Health steps automatically each evening.
+No app? WalkingClub also works as a remote [MCP connector](https://joinwalkingclub.com/assistants) (`https://joinwalkingclub.com/mcp`) in Meta’s Muse and other AI assistants supporting MCP. You can sign in via email with a 6-digit code, join a club by code, check leaderboards, and ask your assistant to log your Apple Health steps automatically each evening.
 
 Steps submitted through an assistant are tagged **“via Agent”**, and club creators can choose whether assistant-logged steps count.
 
@@ -63,8 +63,8 @@ I built WalkingClub with Claude as my build partner, going from initial idea to 
 WalkingClub is live on iPhone now, with Android coming soon:
 
 - **App Store:** [WalkingClub on the App Store](https://apps.apple.com/us/app/walkingclub-walk-together/id6846087765)
-- **Website & 80-second demo:** [walkingclub.builtwithai.fyi](https://walkingclub.builtwithai.fyi/)
-- **AI assistant / MCP setup:** [walkingclub.builtwithai.fyi/assistants](https://walkingclub.builtwithai.fyi/assistants)
+- **Website & 80-second demo:** [joinwalkingclub.com](https://joinwalkingclub.com/)
+- **AI assistant / MCP setup:** [joinwalkingclub.com/assistants](https://joinwalkingclub.com/assistants)
 - **Original write-up on X:** [Read the thread on X](https://x.com/roopesh_reddy/status/2133292718822699254)
 
 Start a group with the people you’d actually go for a walk with, and send them the code. If you try it, let me know what I should build next.
