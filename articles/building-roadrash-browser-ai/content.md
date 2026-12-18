@@ -80,3 +80,72 @@ This project has been both frustrating and informative. AI models are clearly ca
 Despite the setbacks, the experiment has been worthwhile. Each failure reveals more about the current boundaries of AI-assisted development.
 
 Progress continues.
+
+---
+
+## Update (December 2026): Rebuilt & Enhanced with Gemini Neon
+
+If you grew up playing Road Rash in the 90s, you remember what made it unforgettable: tearing down California highways at 140+ MPH, catching air over blind hill crests, trading punches and chain swings shoulder-to-shoulder with rival bikers, dodging oncoming headlights, and praying you don’t wipe out right next to Officer O’Leary.
+
+I recently revisited the project and overhauled the browser remake using the **Gemini Neon** model — live now at [roadrash.builtwithai.fyi](https://roadrash.builtwithai.fyi/) — replacing the early, flat 3D prototype with a full 2.5D pseudo-3D HTML5 Canvas engine written in TypeScript. Things have improved drastically, and the game is a night-and-day leap over the earlier version. The entire production bundle is **109 KB** with zero external sprite sheets or audio files: every bike, tree, car, mountain range, and engine rev is generated procedurally in the browser.
+
+### What’s New in This Update
+
+#### 1. Authentic 2.5D Pseudo-3D Road Engine & Classic Graphics
+Classic Road Rash (DOS / Genesis) is defined by its 2.5D road projection. The renderer is rebuilt around an 800×600 retro 4:3 viewport with:
+
+- Sweeping curves, calibrated highway hill grades, and crest jumps (**BIG AIR!**) with separated ground shadows when airborne.
+- Seamless 3-layer parallax skies and horizons (coastal ocean cliffs, snow-capped Sierra peaks, misty redwood ridges, golden Napa hills, and flat-top Mojave mesas).
+- Unified procedural pixel-art superbike sprites so idle, leaning, punching, kicking, weapon swings, wipeout tumbles, and animated run-back-to-bike recoveries stay visually consistent across every rider and bike color.
+
+#### 2. Five Classic Stages
+Each stage has its own sky palette, terrain, roadside landmarks, traffic density, police presence, and prize purse:
+
+- **Pacific Coast (Level 1)** — Sunlit ocean cliffs, California palms, sweeping coastal bends.
+- **Sierra Nevada (Level 2)** — Snow-capped peaks, evergreens, granite boulders, steep mountain passes.
+- **Redwood Forest (Level 3)** — Misty emerald canopy, towering giant sequoias, relentless technical S-curves.
+- **Napa Valley (Level 4)** — Golden-hour sunset vineyards, tall cypress avenues, blind crests, heavy commuter traffic.
+- **Desert Highway (Level 5)** — Crimson Mojave sunset, red-rock mesas, saguaro cacti, 180 MPH straights, and 4 cop patrols.
+
+#### 3. Real Road Rash Combat, Traffic & Police Pursuits
+- **Directional Combat & Weapon Stealing:** Throw left/right punches (`A`/`Z`/`Space`) or heavy sideways kicks (`S`/`X`) to boot rivals straight into oncoming traffic. Knock down or counter armed rivals to steal their Club or Chain mid-race.
+- **Traffic & Cops:** Dodge slower same-lane vehicles and oncoming cars with headlights in the left lane. Patrol cops flash red/blue lights and chase you down — wipe out near an officer and you get **BUSTED!**
+- **11 Named Rivals:** Race and brawl against Natasha, Biff, Slater, Viper, Roxy, Axle, Cobra, Sledge, Trixie, Torque, and Vandal — each with individual skill, aggression, and visible stamina bars.
+
+#### 4. Classic Cockpit Dashboard & Live Rearview Mirrors
+Just like the DOS original, the bottom cockpit console gives you everything at a glance:
+
+- Working **Left & Right Rearview Mirrors** reflecting approaching rivals, traffic, and flashing police bikes behind you in real time.
+- Analog **MPH Speedometer** and **5-Gear RPM Tachometer** with redline.
+- Rider Stamina, Bike Integrity, Nitro (NOS) pips, and a live Rival/Cop Condition bar whenever you’re dueling side-by-side.
+
+#### 5. Career Mode, Bike Shop, Nitro Boost & Auto-Save
+- **5 Superbikes in the Bike Shop (`B`):** Upgrade from the starter Shuriken 400 (138 MPH) through the Panda 600, Banzai 750, and Diablo 1000 up to the Wild Thing 2000 (184 MPH, 170 armor, and 4x Nitro Boost). Each bike comes with its own paint scheme visible in the showroom and on the road.
+- **Risk & Reward Economy:** Earn race prize purses (up to $6,500 on Desert Highway) plus $100 knockdown bonuses — or lose cash to Bike Repair Bills when wrecked and Police Bail Fines when busted.
+- **Persistent Progress:** Cash, owned/equipped bikes, stage qualifications, and personal best ranks/times auto-save via `localStorage`.
+
+#### 6. Procedural Web Audio Retro Sound Engine
+Using the Web Audio API (no MP3/WAV downloads), the game synthesizes:
+
+- A continuous 5-gear RPM-mapped superbike engine that drops pitch realistically on upshifts.
+- Punch/kick/weapon impacts, crash slides, Nitro ignition roar, countdown tones, and a distance-modulated police siren.
+- A toggleable (`M`) 90s Genesis/DOS-style synth-rock bassline loop.
+
+### Under the Hood: Bugs Caught & Fixed Along the Way
+
+Building a 2.5D racer from scratch surfaces classic retro-engine quirks. A few highlights from debugging this release:
+
+- **60Hz Multi-Hit Combat:** Early combat checked hitbox overlap every physics tick, meaning a single 500ms rival swing could deal damage 30 times and instantly drain your health. Adding per-swing hit registration flags made brawls fair and punchy.
+- **Horizon Seam & Curve Snapping:** Random mountain heights created visible tiling seams and abrupt sky jumps when entering curves. Switching to periodic 2π sine-harmonic horizons and accumulated curve offsets made parallax butter-smooth.
+- **Perspective Sprite Scaling & Road Seams:** Tying sprite widths directly to each projected road segment’s screen half-width (`roadHalfW`) locked rivals, cars, and trees into consistent perspective with the player bike, and a `+1px` polygon vertical overlap eliminated 1px grass bleed-through between road slices.
+
+### Try It Out
+
+Play directly in your browser (desktop keyboard recommended):
+
+- **Play Live:** [roadrash.builtwithai.fyi](https://roadrash.builtwithai.fyi/)
+- **Source Code:** [github.com/roopeshchinnakampalli/roadrash](https://github.com/roopeshchinnakampalli/roadrash)
+
+**Quick Controls:** `↑`/`W` Throttle · `↓` Brake · `←`/`→` Steer · `A`/`Z`/`Space` Punch/Weapon · `S`/`X` Kick · `Shift`/`N` Nitro · `B` Bike Shop · `M` Mute
+
+
