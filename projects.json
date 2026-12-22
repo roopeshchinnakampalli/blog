@@ -33,13 +33,41 @@
         "featured": true
     },
     {
+        "id": "roadrash-3d",
+        "name": "Road Rash 3D",
+        "category": "game",
+        "categoryLabel": "Game",
+        "platform": "Browser · WebGL 3D",
+        "status": "Playable in Browser",
+        "tagline": "A modern WebGL 3D remake of classic Road Rash built with Three.js PBR materials, UnrealBloom post-processing, 5 3D biomes including Neon Expressway, a 360° 3D Bike Garage, spatial Web Audio, and gamepad support.",
+        "highlights": [
+            "True 3D curved, banked spline highways with PBR asphalt, crest jumps, and bloom lighting",
+            "5 3D biomes (Pacific Coast, Sierra Nevada, Redwood Forest, Desert Highway, Neon Expressway) & 3 camera views",
+            "360° rotating 3D Bike Garage, directional combat, police chases, spatial Web Audio, and controller rumble"
+        ],
+        "tech": ["Three.js", "TypeScript", "Vite", "Web Audio API"],
+        "image": "assets/projects/roadrash-3d.webp",
+        "imageAlt": "Road Rash 3D WebGL browser game on Pacific Coast golden hour highway with 3D superbike, rivals, ocean, and live mirrors",
+        "primaryAction": {
+            "label": "Play Live",
+            "url": "https://roadrash3d.builtwithai.fyi/"
+        },
+        "secondaryActions": [
+            {
+                "label": "Source Code",
+                "url": "https://github.com/roopeshchinnakampalli/roadrash-3d"
+            }
+        ],
+        "featured": true
+    },
+    {
         "id": "roadrash",
-        "name": "Road Rash",
+        "name": "Road Rash Classic",
         "category": "game",
         "categoryLabel": "Game",
         "platform": "Browser · 2.5D Canvas",
         "status": "Playable in Browser",
-        "tagline": "A 90s-inspired 2.5D pseudo-3D motorcycle combat racer running directly in the browser — 5 classic California stages, 11 named rivals, live rearview mirrors, Bike Shop, and procedural Web Audio in a 109 KB bundle.",
+        "tagline": "A retro 90s DOS-inspired 2.5D pseudo-3D motorcycle combat racer running directly in the browser — 5 classic California stages, 11 named rivals, live rearview mirrors, Bike Shop, and procedural Web Audio in a 109 KB bundle.",
         "highlights": [
             "Custom 2.5D pseudo-3D Canvas road engine with crest jumps, parallax skies, and 5 stages",
             "Directional punches, kicks, weapon stealing, traffic dodging, and police chases",
@@ -47,7 +75,7 @@
         ],
         "tech": ["TypeScript", "HTML5 Canvas", "Web Audio API"],
         "image": "assets/projects/roadrash.webp",
-        "imageAlt": "Road Rash browser game running Pacific Coast stage with rival bikers, curving highway, and cockpit rearview mirrors",
+        "imageAlt": "Road Rash Classic 2.5D browser game running Pacific Coast stage with rival bikers, curving highway, and cockpit rearview mirrors",
         "primaryAction": {
             "label": "Play Live",
             "url": "https://roadrash.builtwithai.fyi/"

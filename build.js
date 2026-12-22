@@ -84,6 +84,7 @@ async function build() {
         'styles.css',
         'script.js',
         path.join('assets', 'projects', 'walkingclub.webp'),
+        path.join('assets', 'projects', 'roadrash-3d.webp'),
         path.join('assets', 'projects', 'roadrash.webp'),
         path.join('tags', 'introduction.html'),
         'rss.xml',

@@ -705,6 +705,25 @@ main:focus {
     gap: 1.15rem;
 }
 
+@media (min-width: 641px) {
+    .projects-grid > .project-card:first-child:nth-last-child(odd) {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+    }
+
+    .projects-grid > .project-card:first-child:nth-last-child(odd) .project-media {
+        height: 100%;
+        aspect-ratio: auto;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+    }
+
+    .projects-grid > .project-card:first-child:nth-last-child(odd) .project-card-body {
+        padding: 1.35rem 1.45rem;
+    }
+}
+
 .project-card,
 .project-showcase-card {
     background-color: var(--bg-elevated);
