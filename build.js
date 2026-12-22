@@ -44,6 +44,12 @@ async function build() {
 
     // Copy generated HTML and exclude raw source files
     await fs.copy('index.html', path.join(distDir, 'index.html'));
+    if (await fs.pathExists('projects.html')) {
+        await fs.copy('projects.html', path.join(distDir, 'projects.html'));
+    }
+    if (await fs.pathExists('assets')) {
+        await fs.copy('assets', path.join(distDir, 'assets'));
+    }
     await fs.copy('articles', path.join(distDir, 'articles'), {
         filter: (src) => {
             const base = path.basename(src);
@@ -72,10 +78,13 @@ async function build() {
 
     const crucialFiles = [
         'index.html',
+        'projects.html',
         'favicon.ico',
         'favicon.svg',
         'styles.css',
         'script.js',
+        path.join('assets', 'projects', 'walkingclub.webp'),
+        path.join('assets', 'projects', 'roadrash.webp'),
         path.join('tags', 'introduction.html'),
         'rss.xml',
         'sitemap.xml',

@@ -2,9 +2,10 @@
     <nav class="site-nav" aria-label="Primary">
         <a class="site-brand" href="{{relativePath}}index.html">
             <span class="brand-mark" aria-hidden="true">RC</span>
-            <span class="brand-name">Roopesh Chinnakampalli</span>
+            <span class="brand-name">Roopesh<span class="brand-last"> Chinnakampalli</span></span>
         </a>
         <div class="nav-actions">
+            <a class="nav-link{{#if isProjects}} is-active{{/if}}" href="{{relativePath}}projects.html"{{#if isProjects}} aria-current="page"{{/if}}>Apps &amp; Games</a>
             <a class="nav-link{{#if isHome}} is-active{{/if}}" href="{{relativePath}}index.html"{{#if isHome}} aria-current="page"{{/if}}>Writing</a>
             <a class="nav-icon-btn" href="{{relativePath}}rss.xml" aria-label="RSS Feed" title="RSS Feed">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

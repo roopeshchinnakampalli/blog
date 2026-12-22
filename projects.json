@@ -1,0 +1,64 @@
+[
+    {
+        "id": "walkingclub",
+        "name": "WalkingClub",
+        "category": "app",
+        "categoryLabel": "App",
+        "platform": "iOS · Apple Watch · MCP",
+        "status": "Live on App Store",
+        "tagline": "Friendly daily step challenges with friends, family, or coworkers — synced from Apple Health, with live leaderboards, Apple Watch support, and an MCP connector for AI assistants.",
+        "highlights": [
+            "Automatic Apple Health step sync & live Today / Week / Month leaderboards",
+            "Customizable walking companion (Bean), missed-day strikes, and Apple Watch support",
+            "Remote MCP connector to log steps and check rankings from AI assistants"
+        ],
+        "tech": ["SwiftUI", "Apple Health", "Supabase", "MCP"],
+        "image": "assets/projects/walkingclub.webp",
+        "imageAlt": "WalkingClub iOS app showing Morning Walkers leaderboard, Today step ring, and Bean walker customizer",
+        "primaryAction": {
+            "label": "Visit Site",
+            "url": "https://joinwalkingclub.com/"
+        },
+        "secondaryActions": [
+            {
+                "label": "App Store",
+                "url": "https://apps.apple.com/us/app/walkingclub-walk-together/id6846087765"
+            },
+            {
+                "label": "AI Assistants",
+                "url": "https://joinwalkingclub.com/assistants"
+            }
+        ],
+        "articleSlug": "building-walkingclub-with-claude",
+        "featured": true
+    },
+    {
+        "id": "roadrash",
+        "name": "Road Rash",
+        "category": "game",
+        "categoryLabel": "Game",
+        "platform": "Browser · 2.5D Canvas",
+        "status": "Playable in Browser",
+        "tagline": "A 90s-inspired 2.5D pseudo-3D motorcycle combat racer running directly in the browser — 5 classic California stages, 11 named rivals, live rearview mirrors, Bike Shop, and procedural Web Audio in a 109 KB bundle.",
+        "highlights": [
+            "Custom 2.5D pseudo-3D Canvas road engine with crest jumps, parallax skies, and 5 stages",
+            "Directional punches, kicks, weapon stealing, traffic dodging, and police chases",
+            "Zero external assets — procedural pixel-art sprites and 5-gear Web Audio synth engine"
+        ],
+        "tech": ["TypeScript", "HTML5 Canvas", "Web Audio API"],
+        "image": "assets/projects/roadrash.webp",
+        "imageAlt": "Road Rash browser game running Pacific Coast stage with rival bikers, curving highway, and cockpit rearview mirrors",
+        "primaryAction": {
+            "label": "Play Live",
+            "url": "https://roadrash.builtwithai.fyi/"
+        },
+        "secondaryActions": [
+            {
+                "label": "Source Code",
+                "url": "https://github.com/roopeshchinnakampalli/roadrash"
+            }
+        ],
+        "articleSlug": "building-roadrash-browser-ai",
+        "featured": true
+    }
+]

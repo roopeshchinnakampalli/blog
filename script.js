@@ -89,8 +89,35 @@
         window.addEventListener('resize', onScroll, { passive: true });
     }
 
+    function initProjectFilters() {
+        const list = document.getElementById('project-showcase-list');
+        if (!list) {
+            return;
+        }
+        const buttons = document.querySelectorAll('.project-filters .filter-btn');
+        const cards = list.querySelectorAll('.project-showcase-card');
+
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const filter = button.getAttribute('data-filter') || 'all';
+
+                buttons.forEach((btn) => {
+                    const active = btn === button;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-pressed', String(active));
+                });
+
+                cards.forEach((card) => {
+                    const category = card.getAttribute('data-category');
+                    card.hidden = filter !== 'all' && category !== filter;
+                });
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initThemeToggle();
         initReadingProgress();
+        initProjectFilters();
     });
 })();

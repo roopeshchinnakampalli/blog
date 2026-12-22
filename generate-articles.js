@@ -6,8 +6,10 @@ const {
     SOCIAL_PROFILES,
     escapeHtml,
     loadAllArticles,
+    loadAllProjects,
     compileLayout,
     renderTagList,
+    renderArticleProjectCallout,
     buildJsonLdScript,
     minifyHtml,
     getCurrentYear
@@ -43,9 +45,10 @@ function renderPostPagination(olderPost, newerPost) {
         </footer>`;
 }
 
-function generateArticle(article, olderPost, newerPost) {
+function generateArticle(article, olderPost, newerPost, linkedProject) {
     const relativePath = '../../';
     const tagsHtml = renderTagList(article.tags, relativePath, 'Article tags');
+    const calloutHtml = renderArticleProjectCallout(linkedProject, relativePath);
 
     const bodyContent = `
         <article class="article-page">
@@ -66,6 +69,7 @@ function generateArticle(article, olderPost, newerPost) {
                 <h1 class="article-title">${escapeHtml(article.title)}</h1>
                 ${tagsHtml}
             </header>
+            ${calloutHtml}
             <div class="prose">
                 ${article.contentHtml}
             </div>
@@ -115,6 +119,7 @@ function generateArticle(article, olderPost, newerPost) {
         description: article.description,
         isArticle: true,
         isHome: false,
+        isProjects: false,
         url: article.canonicalUrl,
         relativePath,
         body: bodyContent,
@@ -133,10 +138,17 @@ function generateArticle(article, olderPost, newerPost) {
 
 function processArticles() {
     const articles = loadAllArticles(__dirname);
+    const projectsBySlug = new Map(
+        loadAllProjects(__dirname)
+            .filter((project) => project.articleSlug)
+            .map((project) => [project.articleSlug, project])
+    );
+
     articles.forEach((article, index) => {
         const newerPost = index > 0 ? articles[index - 1] : null;
         const olderPost = index < articles.length - 1 ? articles[index + 1] : null;
-        generateArticle(article, olderPost, newerPost);
+        const linkedProject = projectsBySlug.get(article.slug) || null;
+        generateArticle(article, olderPost, newerPost, linkedProject);
     });
 }
 

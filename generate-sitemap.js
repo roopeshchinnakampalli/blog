@@ -10,12 +10,17 @@ async function generateSitemap() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 `;
 
-    // 1. Homepage
+    // 1. Homepage & Apps/Games showcase
     sitemap += `
     <url>
         <loc>${SITE_URL}/</loc>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
+    </url>
+    <url>
+        <loc>${SITE_URL}/projects.html</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
     </url>`;
 
     // 2. Articles
